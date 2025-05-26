@@ -8,7 +8,7 @@ end
 target 'APIExample-OC' do
   # Comment the next line if you don't want to use dynamic frameworks
   use_frameworks!
-  pod 'FaceBeauty'
+  pod 'FaceBeauty','4.1.1'
   common_pods
 end
 
