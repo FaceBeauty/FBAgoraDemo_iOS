@@ -40,25 +40,39 @@ static FBEffectManager *shareManager = NULL;
     //美白
     [[FaceBeauty shareInstance] setBeauty:0 value:40];
     //磨皮
-    [[FaceBeauty shareInstance] setBeauty:1 value:100];
+    [[FaceBeauty shareInstance] setBeauty:1 value:55];
     //红润
     [[FaceBeauty shareInstance] setBeauty:2 value:30];
-    //清晰
-    [[FaceBeauty shareInstance] setBeauty:3 value:20];
+    //锐化
+    [[FaceBeauty shareInstance] setBeauty:3 value:60];
     //亮度
     [[FaceBeauty shareInstance] setBeauty:4 value:0];
     //去黑眼圈
-    [[FaceBeauty shareInstance] setBeauty:5 value:0];
+    [[FaceBeauty shareInstance] setBeauty:5 value:80];
     //去法令纹
-    [[FaceBeauty shareInstance] setBeauty:6 value:0];
+    [[FaceBeauty shareInstance] setBeauty:6 value:80];
+    //美牙
+    [[FaceBeauty shareInstance] setBeauty:7 value:0];
+    //亮眼
+    [[FaceBeauty shareInstance] setBeauty:8 value:30];
+    //白平衡
+    [[FaceBeauty shareInstance] setBeauty:9 value:0];
+    //清晰
+    [[FaceBeauty shareInstance] setBeauty:10 value:0];
+    //五官立体
+    [[FaceBeauty shareInstance] setBeauty:11 value:40];
 
     /* ========== 《 美型 》======== */
-    //大眼
-    [[FaceBeauty shareInstance] setReshape:10 value:45];
     //V脸
     [[FaceBeauty shareInstance] setReshape:21 value:50];
+    //瘦下颚骨
+    [[FaceBeauty shareInstance] setReshape:24 value:10];
+    //大眼
+    [[FaceBeauty shareInstance] setReshape:10 value:40];
     //瘦鼻
     [[FaceBeauty shareInstance] setReshape:31 value:50];
+    //微笑嘴唇
+    [[FaceBeauty shareInstance] setReshape:41 value:35];
      
     /* ========== 《 滤镜 》======== */
 //    [[FaceBeauty shareInstance] setFilter:FBFilterBeauty name:@"自然3"];

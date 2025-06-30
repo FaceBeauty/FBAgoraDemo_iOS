@@ -20,7 +20,6 @@ typedef NS_ENUM(NSInteger, ShowStatus) {
     ShowHair        = 8,
     ShowBody        = 9,
     ShowFBFun        = 10,
-    ShowOnlyMenu    =11
 };
 
 @protocol FBUIManagerDelegate <NSObject>
@@ -44,8 +43,7 @@ typedef NS_ENUM(NSInteger, ShowStatus) {
 /**
  * 显示或隐藏外部拍照按钮
  */
-//- (void)didCameraCaptureButtonShow:(BOOL)show;
-- (void)didCameraCaptureButtonShow:(ShowStatus)status;
+- (void)didCameraCaptureButtonShow:(BOOL)show;
 
 @end
 
@@ -64,7 +62,7 @@ typedef NS_ENUM(NSInteger, ShowStatus) {
 @property (nonatomic, strong) CustomWindow *superWindow;
 
 @property (nonatomic, strong) FBDefaultButton *defaultButton;
-
+@property (nonatomic, strong) UIButton *enterBeautyBtn;
 // 是否启用退出手势
 @property (nonatomic, assign) bool exitEnable;
 

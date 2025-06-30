@@ -11,6 +11,7 @@
 #import <AgoraRtcKit/AgoraRtcEngineKitEx.h>
 #import "APIExample_OC-Swift.h"
 #import "KeyCenter.h"
+//#import "FBUIManager.h"
 
 @interface FBEffectBeautifyVC () <AgoraRtcEngineDelegate, AgoraVideoFrameDelegate>
 
@@ -76,6 +77,10 @@
             NSLog(@"join channel success uid: %lu", uid);
         }];
     }];
+    
+    //UI 选用
+//    [[FBUIManager shareManager] loadToWindowDelegate:nil];
+//    [self.view addSubview:[FBUIManager shareManager].enterBeautyBtn];
 }
 
 #pragma mark - VideoFrameDelegate

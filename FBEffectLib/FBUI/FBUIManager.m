@@ -26,16 +26,8 @@
 // 功能选择视图
 @property (nonatomic, strong) FBOptionalView *optionalView;
 @property (nonatomic, strong) FBBeautyView *beautyView;
-//@property (nonatomic, strong) HTARItemView *itemView;
-//@property (nonatomic, strong) HTGestureView* gestureView;
-//@property (nonatomic, strong) HTMattingView* mattingView;
 @property (nonatomic, strong) FBFilterView* filterView;
-//@property (nonatomic, strong) HTMakeupView *makeupView;
-//@property (nonatomic, strong) HTHairView *hairView;
-//@property (nonatomic, strong) HTBodyView *bodyView;
-
 @property (nonatomic, strong) FBFunContentView *fbStickerView;
-
 
 // 关键点视图
 @property (nonatomic, strong) FBLandmarkView *landmarkView;
@@ -158,6 +150,16 @@
     return _superWindow;
 }
 
+- (UIButton *)enterBeautyBtn{
+    if (!_enterBeautyBtn){
+        _enterBeautyBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+        _enterBeautyBtn.frame = CGRectMake(FBScreenWidth - FBWidth(40+20), FBScreenHeight-FBHeight(300), FBWidth(40), FBWidth(40));
+        [_enterBeautyBtn setImage:[UIImage imageNamed:@"FBBeautyW.png"] forState:UIControlStateNormal];
+        [_enterBeautyBtn addTarget:self action:@selector(beautyClick) forControlEvents:UIControlEventTouchUpInside];
+    }
+    return _enterBeautyBtn;
+}
+
 - (FBDefaultButton *)defaultButton{
     if (!_defaultButton) {
         CGFloat height = FBHeight(162) + 2 * [[FBAdapter shareInstance] getSaftAreaHeight];
@@ -171,7 +173,8 @@
         };
         _defaultButton.defaultButtonBeautyBlock = ^{
             //显示功能显示页
-            [weakSelf showOptionalView];
+//            [weakSelf showOptionalView];
+            [weakSelf showBeautyView];
         };
         _defaultButton.defaultButtonResetBlock = ^{
             // 重置
@@ -194,12 +197,12 @@
 
 - (UIView *)exitTapView{
     if (!_exitTapView) {
-//        _exitTapView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - FBHeight(170))];
-        _exitTapView = [[UIView alloc] initWithFrame:CGRectMake(0, 0,0,0)];
+        _exitTapView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - FBHeight(170))];
+//        _exitTapView = [[UIView alloc] initWithFrame:CGRectMake(0, 0,0,0)];
 //        _exitTapView.backgroundColor = FBColor(100, 100, 100, 0.5);
         _exitTapView.hidden = YES;
-        _exitTapView.userInteractionEnabled = NO;
-//        [_exitTapView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(onExitTap)]];
+        _exitTapView.userInteractionEnabled = YES;
+        [_exitTapView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(onExitTap)]];
     }
     return _exitTapView;
 }
@@ -246,20 +249,11 @@
 
 - (FBBeautyView *)beautyView{
     if (!_beautyView) {
-        _beautyView = [[FBBeautyView alloc] initWithFrame:CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(326))];
-        WeakSelf
-        [_beautyView setHideFunctionBarBlock:^(_Bool Hide) {
-            if (Hide) {
-                weakSelf.showStatus = ShowOnlyMenu;
-                [weakSelf cameraButtonShow:ShowOnlyMenu];
-            }else{
-                weakSelf.showStatus = ShowBeauty;
-                [weakSelf cameraButtonShow:ShowBeauty];
-            }
-        }];
+        _beautyView = [[FBBeautyView alloc] initWithFrame:CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(236)+kSafeAreaBottom)];
     }
     return _beautyView;
 }
+
 //- (HTARItemView *)itemView{
 //    if (!_itemView) {
 //        _itemView = [[HTARItemView alloc] initWithFrame:CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(278))];
@@ -283,7 +277,7 @@
 
 - (FBFilterView *)filterView{
     if (!_filterView) {
-        _filterView = [[FBFilterView alloc] initWithFrame:CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(326))];
+        _filterView = [[FBFilterView alloc] initWithFrame:CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(236)+kSafeAreaBottom)];
     }
     return _filterView;
 }
@@ -338,6 +332,11 @@
     [self.delegate didClickCameraCaptureButton];
 }
 
+- (void)beautyClick {
+    
+    [self showBeautyView];
+}
+
 // MARK: --弹出美颜功能选择UI--
 - (void)showOptionalView{
     
@@ -367,24 +366,25 @@
             self.beautyView.isThemeWhite = YES;
         }
     }
-    self.beautyView.isHide = YES;
     self.exitTapView.hidden = NO;
     self.superWindow.hidden = NO;
     self.exitEnable = false;
     [UIView animateWithDuration:0.3 animations:^{
-        [self.defaultButton setHidden:YES];
+//        [self.defaultButton setHidden:YES];
+        [self.enterBeautyBtn setHidden: YES];
         self.optionalView.frame = CGRectMake(0, FBScreenHeight, FBScreenWidth, FBHeight(170));
     }completion:nil];
     [UIView animateWithDuration:0.3 animations:^{
-        self.beautyView.frame = CGRectMake(0, FBScreenHeight - FBHeight(326), FBScreenWidth, FBHeight(326));
+        self.beautyView.frame = CGRectMake(0, FBScreenHeight - (FBHeight(236)+kSafeAreaBottom), FBScreenWidth, FBHeight(236)+kSafeAreaBottom);
     }completion:^(BOOL finished) {
-//        self.showStatus = ShowBeauty;
-//        [self cameraButtonShow:self.showStatus];
+        self.showStatus = ShowBeauty;
+        [self cameraButtonShow:self.showStatus];
 //        self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - FBHeight(326));
         self.exitEnable = true;
     }];
     
 }
+
 
 // MARK: --直接弹出AR道具--
 /*
@@ -474,17 +474,18 @@
     self.superWindow.hidden = NO;
     self.exitEnable = false;
     [UIView animateWithDuration:0.3 animations:^{
+//        [self.enterBeautyBtn setHidden: YES];
         [self.defaultButton setHidden:YES];
         self.optionalView.frame = CGRectMake(0, FBScreenHeight, FBScreenWidth, FBHeight(170));
     }completion:^(BOOL finished) {
        
     }];
     [UIView animateWithDuration:0.3 animations:^{
-        self.filterView.frame = CGRectMake(0, FBScreenHeight - FBHeight(326), FBScreenWidth, FBHeight(326));
+        self.filterView.frame = CGRectMake(0, FBScreenHeight - (FBHeight(236)+kSafeAreaBottom), FBScreenWidth, FBHeight(236)+kSafeAreaBottom);
     }completion:^(BOOL finished) {
         self.showStatus = ShowFilter;
         [self cameraButtonShow:self.showStatus];
-        self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - FBHeight(326));
+        self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - (FBHeight(236)+kSafeAreaBottom));
         self.exitEnable = true;
     }];
     
@@ -592,7 +593,8 @@
     self.superWindow.hidden = NO;
     self.exitEnable = false;
     [UIView animateWithDuration:0.3 animations:^{
-        [self.defaultButton setHidden:YES];
+        [self.enterBeautyBtn setHidden: YES];
+//        [self.defaultButton setHidden:YES];
         self.optionalView.frame = CGRectMake(0, FBScreenHeight, FBScreenWidth, FBHeight(170));
     }completion:^(BOOL finished) {
        
@@ -633,8 +635,15 @@
             case ShowBeauty:
             {
                 [UIView animateWithDuration:0.3 animations:^{
-                    self.beautyView.frame = CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(326));
-                }completion:nil];
+                    self.beautyView.frame = CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(236)+kSafeAreaBottom);
+                }completion:^(BOOL finished) {
+                    [self.enterBeautyBtn setHidden: NO];
+//                    [self.defaultButton setHidden:NO];
+                    // 更新并开启退出手势
+                    self.exitEnable = true;
+                    self.exitTapView.hidden = YES;
+                    self.superWindow.hidden = YES;
+                }];
              
             }
                 break;
@@ -663,7 +672,7 @@
             case ShowFilter:
             {
                 [UIView animateWithDuration:0.3 animations:^{
-                    self.filterView.frame = CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(326));
+                    self.filterView.frame = CGRectMake(0,FBScreenHeight, FBScreenWidth, FBHeight(236)+kSafeAreaBottom);
                 }completion:nil];
             }
                 break;
@@ -699,16 +708,16 @@
                 break;
         }
         
-        if(showOptional){
-            [self cameraButtonShow:ShowOptional];
-            [UIView animateWithDuration:0.3 animations:^{
-                self.optionalView.frame = CGRectMake(0, FBScreenHeight - FBHeight(170), FBScreenWidth, FBHeight(170));
-            } completion:^(BOOL finished) {
-                self.showStatus = ShowOptional;
-//                self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - FBHeight(170));
-                self.exitEnable = true;
-            }];
-        }
+//        if(showOptional){
+//            [self cameraButtonShow:ShowOptional];
+//            [UIView animateWithDuration:0.3 animations:^{
+//                self.optionalView.frame = CGRectMake(0, FBScreenHeight - FBHeight(170), FBScreenWidth, FBHeight(170));
+//            } completion:^(BOOL finished) {
+//                self.showStatus = ShowOptional;
+////                self.exitTapView.frame = CGRectMake(0, 0, FBScreenWidth, FBScreenHeight - FBHeight(170));
+//                self.exitEnable = true;
+//            }];
+//        }
     }
 }
 
@@ -716,8 +725,7 @@
 - (void)cameraButtonShow:(ShowStatus)status {
     
     if ([self.delegate respondsToSelector:@selector(didCameraCaptureButtonShow:)]) {
-        [self.delegate didCameraCaptureButtonShow:status];
-//        status==0 || status==5 ? NO : YES
+        [self.delegate didCameraCaptureButtonShow:status==0 || status==5 ? NO : YES];
     }
 }
 
@@ -731,9 +739,9 @@
     
     self.delegate = delegate;
     
-    if(![self.superWindow.subviews containsObject:self.landmarkView]){
-        [self.superWindow addSubview:self.landmarkView];
-    }
+//    if(![self.superWindow.subviews containsObject:self.landmarkView]){
+//        [self.superWindow addSubview:self.landmarkView];
+//    }
     
     if(![self.superWindow.subviews containsObject:self.exitTapView]){
         [self.superWindow addSubview:self.exitTapView];
@@ -841,6 +849,9 @@
 
     [_defaultButton removeFromSuperview];
     _defaultButton = nil;
+    
+    [_enterBeautyBtn removeFromSuperview];
+    _enterBeautyBtn = nil;
     
     [_exitTapView removeFromSuperview];
     _exitTapView = nil;
