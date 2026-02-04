@@ -11,7 +11,7 @@
 #import <AgoraRtcKit/AgoraRtcEngineKitEx.h>
 #import "APIExample_OC-Swift.h"
 #import "KeyCenter.h"
-//#import "FBUIManager.h"
+#import "FBUIManager.h"
 
 @interface FBEffectBeautifyVC () <AgoraRtcEngineDelegate, AgoraVideoFrameDelegate>
 
@@ -79,10 +79,21 @@
     }];
     
     //UI 选用
-//    [[FBUIManager shareManager] loadToWindowDelegate:nil];
-//    [self.view addSubview:[FBUIManager shareManager].enterBeautyBtn];
+    [[FBUIManager shareManager] loadToWindowDelegate:nil];
+    [[FBUIManager shareManager] showBeautyView];//美颜，美型，滤镜
+//    [[FBUIManager shareManager] showLightMakeupView];//轻彩妆
 }
 
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    
+    [[FaceBeauty shareInstance] removeAIProcessor:AINeonFace];
+    [[FaceBeauty shareInstance] removeAIProcessor:AINeonHair];
+    [[FaceBeauty shareInstance] removeAIProcessor:AINeonHand];
+    [[FaceBeauty shareInstance] removeAIProcessor:AINeonPose];
+    [[FaceBeauty shareInstance] removeAIProcessor:AINeonMatting];
+    [[FaceBeauty shareInstance] releaseBufferRenderer];
+}
 #pragma mark - VideoFrameDelegate
 //- (BOOL)onCaptureVideoFrame:(AgoraOutputVideoFrame *)videoFrame {
 //

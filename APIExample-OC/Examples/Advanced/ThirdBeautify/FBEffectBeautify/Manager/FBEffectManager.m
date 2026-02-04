@@ -174,10 +174,17 @@ static FBEffectManager *shareManager = NULL;
     CVPixelBufferUnlockBaseAddress(frame, 0);
     
     if (!_isRenderInit) {
+        [[FaceBeauty shareInstance] loadAIProcessor:AINeonFace];
+        [[FaceBeauty shareInstance] loadAIProcessor:AINeonHair];
+        [[FaceBeauty shareInstance] loadAIProcessor:AINeonHand];
+        [[FaceBeauty shareInstance] loadAIProcessor:AINeonPose];
+        [[FaceBeauty shareInstance] loadAIProcessor:AINeonMatting];
         [[FaceBeauty shareInstance] releaseBufferRenderer];
         _isRenderInit = [[FaceBeauty shareInstance] initBufferRenderer:format width:imageWidth height:imageHeight rotation:FBRotationClockwise0 isMirror:YES maxFaces:5];
     }
+    NSLog(@"人脸：%d",[[FaceBeauty shareInstance] isTracking]);
     [[FaceBeauty shareInstance] processBuffer:baseAddress];
+    
     //todo --- facebeauty end ---
 #endif
     return frame;

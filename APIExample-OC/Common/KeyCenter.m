@@ -6,8 +6,8 @@
 //
 
 #import "KeyCenter.h"
-
-static NSString * const APPID = @"f687fe796ace4e52bf8a730aa3bf563a";
+# error 声网APPID
+static NSString * const APPID = @"";
 static NSString * const Certificate = nil;
 
 @implementation KeyCenter

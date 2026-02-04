@@ -245,13 +245,12 @@ typedef NS_ENUM(NSInteger, FBGestureEnum) {
 /**
  * AI驱动类型枚举
  */
-typedef NS_ENUM(NSInteger, FBAITypes) {
-    FBAIFace106         = 0, //!< 人脸106关键点检测
-    FBAIFace278         = 1, //!< 人脸278关键点检测
-    FBAIHairParser      = 2, //!< 头发分割
-    FBAIPortraitMatting = 3, //!< 人像分割
-    FBAIHand            = 4, //!< 人手检测
-    FBAIPose            = 5  //!< 人体检测
+typedef NS_ENUM(NSInteger, NeonAITypes) {
+    AINeonFace            = 0, //!< 人脸检测
+    AINeonHair            = 1, //!< 头发分割
+    AINeonMatting         = 2, //!< 人像分割
+    AINeonHand            = 3, //!< 人手检测
+    AINeonPose            = 4  //!< 人体检测
 };
 
 #pragma mark - 单例
@@ -319,6 +318,12 @@ typedef NS_ENUM(NSInteger, FBAITypes) {
  */
 - (int)authOffline:(NSString *)license;
 
+/**
+ * 鉴权初始化结果，用于uniapp端
+ *
+ * @return 获取鉴权结果
+ */
+- (int)getAuthResult;
 
 #pragma mark - 渲染处理
 
@@ -720,7 +725,7 @@ typedef NS_ENUM(NSInteger, FBAITypes) {
 /**
  * 获取人脸检测结果报告
  */
-- (NSArray<FBFaceDetectionReport *> *)getFaceDetectionReport;
+//- (NSArray<FBFaceDetectionReport *> *)getFaceDetectionReport;
 
 /**
  * 判断是否检测到全身人体
@@ -732,7 +737,7 @@ typedef NS_ENUM(NSInteger, FBAITypes) {
 /**
  * 获取人体检测结果报告
  */
-- (NSArray<FBPoseDetectionReport *> *)getPoseDetectionReport;
+//- (NSArray<FBPoseDetectionReport *> *)getPoseDetectionReport;
 
 #pragma mark - 其它
 /**
@@ -743,7 +748,7 @@ typedef NS_ENUM(NSInteger, FBAITypes) {
  *
  * @return 功能模块的参数值，统一返回NSString类型，需根据具体参数类型转换，如NSString->int, NSString->float...
  */
-- (NSString *)getParamFrom:(NSString *)method property:(NSString *)key;
+//- (NSString *)getParamFrom:(NSString *)method property:(NSString *)key;
 
 /**
  * 部分透明图渲染支持开关
