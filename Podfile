@@ -1,5 +1,5 @@
-# Uncomment the next line to define a global platform for your project
-# platform :ios, '9.0'
+# FaceBeauty 5.3.0 要求最低 iOS 15.0
+platform :ios, '15.0'
 
 def common_pods
 	pod 'sdk', :path => 'sdk.podspec'
@@ -8,7 +8,7 @@ end
 target 'APIExample-OC' do
   # Comment the next line if you don't want to use dynamic frameworks
   use_frameworks!
-  pod 'FaceBeauty','5.0.0'
+  pod 'FaceBeauty','5.3.0'
   common_pods
 end
 
