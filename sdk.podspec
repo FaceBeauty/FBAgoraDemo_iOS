@@ -6,9 +6,9 @@ Pod::Spec.new do |spec|
    spec.homepage      = "https://docs.agora.io/en/Agora%20Platform/downloads"
    spec.license       = { "type" => "Copyright", "text" => "Copyright 2018 agora.io. All rights reserved.\n"}
    spec.author        = { "Agora Lab" => "developer@agora.io" }
-   spec.platform      = :ios
+   spec.platform      = :ios, '15.0'
    spec.source        = { :git => "" }
    spec.vendored_frameworks = "libs/*.xcframework"
    spec.requires_arc  = true
-   spec.ios.deployment_target  = '9.0'
+   spec.ios.deployment_target  = '15.0'
  end

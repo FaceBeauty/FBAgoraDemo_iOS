@@ -8,6 +8,9 @@
 #import "ViewController.h"
 #import "BaseViewController.h"
 #import <AgoraRtcKit/AgoraRtcKit.h>
+#if __has_include(<FaceBeauty/FaceBeauty.h>)
+#import <FaceBeauty/FaceBeauty.h>
+#endif
 
 @interface MenuItem : NSObject
 @property(nonatomic, copy)NSString *name;
@@ -145,8 +148,15 @@
     if (section == 0) { return nil;}
     UILabel *lable = [[UILabel alloc] init];
     lable.font = [UIFont systemFontOfSize:16 weight:1.5];
-    lable.text = [NSString stringWithFormat:@"SDK Version: %@",[AgoraRtcEngineKit getSdkVersion]];
+    lable.numberOfLines = 0;
     lable.textAlignment = NSTextAlignmentCenter;
+#if __has_include(<FaceBeauty/FaceBeauty.h>)
+    // 分别展示，避免把声网 RTC SDK 版本误认为美颜 SDK 版本
+    NSString *faceBeautyVersion = [[FaceBeauty shareInstance] getVersion] ?: @"-";
+    lable.text = [NSString stringWithFormat:@"FaceBeauty SDK Version: %@\nAgora RTC SDK Version: %@", faceBeautyVersion, [AgoraRtcEngineKit getSdkVersion]];
+#else
+    lable.text = [NSString stringWithFormat:@"SDK Version: %@", [AgoraRtcEngineKit getSdkVersion]];
+#endif
     return lable;
 }
 

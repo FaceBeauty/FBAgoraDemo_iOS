@@ -24,17 +24,21 @@ static FBEffectManager *shareManager = NULL;
 #endif
 
 @property (nonatomic, assign) BOOL isRenderInit;
+@property (nonatomic, assign) BOOL isAuthorized;
 
 @end
 
 @implementation FBEffectManager
 
 - (void)onInitFailure {
-    
+    self.isAuthorized = NO;
+    NSLog(@"FaceBeauty 在线鉴权失败，请检查 AppID 与 Bundle ID 绑定关系");
 }
 
 - (void)onInitSuccess {
 #if __has_include(<FaceBeauty/FaceBeauty.h>)
+    self.isAuthorized = YES;
+    NSLog(@"FaceBeauty 在线鉴权成功");
     
     /* ========== 《 美颜 》======== */
     //美白
@@ -77,7 +81,7 @@ static FBEffectManager *shareManager = NULL;
     /* ========== 《 滤镜 》======== */
 //    [[FaceBeauty shareInstance] setFilter:FBFilterBeauty name:@"自然3"];
     
-    [self setSticker:@"fb_sticker_effect_mao"];
+    // 默认不加载贴纸，避免与「美颜/轻彩妆/贴纸」三段切换的互斥语义冲突
 #endif
     
 }
@@ -112,9 +116,9 @@ static FBEffectManager *shareManager = NULL;
         NSLog(@"当前FaceBeauty版本 %@", version ?: @"");
 
         # error 需要FaceBeauty appid，与包名应用名绑定，请联系商务获取
-        if (isResourceCopied) {
-            [[FaceBeauty shareInstance] initFaceBeauty:@"YOUR_APP_ID" withDelegate:self];
-        }
+        NSLog(@"FaceBeauty 资源拷贝结果: %@", isResourceCopied ? @"成功" : @"失败或已存在");
+        // 资源拷贝失败只影响素材，不能跳过鉴权，否则处理视频帧时 SDK 未初始化会崩溃
+        [[FaceBeauty shareInstance] initFaceBeauty:@"YOUR_APP_ID" withDelegate:self];
         //todo --- facebeauty end ---
 #endif
     }
@@ -131,8 +135,23 @@ static FBEffectManager *shareManager = NULL;
 - (void)setRelease {
 #if __has_include(<FaceBeauty/FaceBeauty.h>)
     //todo --- facebeauty start3 ---
+    if (!self.isAuthorized) return;
     [[FaceBeauty shareInstance] releaseBufferRenderer];
+    self.isRenderInit = NO;
     //todo --- facebeauty end ---
+#endif
+}
+
+- (BOOL)isFaceBeautyReady {
+    return self.isAuthorized;
+}
+
+// 切回美颜时清除贴纸与轻彩妆，仅在鉴权成功后调用
+- (void)clearStickerAndLightMakeup {
+#if __has_include(<FaceBeauty/FaceBeauty.h>)
+    if (!self.isAuthorized) return;
+    [[FaceBeauty shareInstance] setARItem:FBItemSticker name:@""];
+    [[FaceBeauty shareInstance] setStyle:@"" value:0];
 #endif
 }
 
@@ -141,6 +160,10 @@ static FBEffectManager *shareManager = NULL;
 - (CVPixelBufferRef)processFrame:(CVPixelBufferRef)frame {
 #if __has_include(<FaceBeauty/FaceBeauty.h>)
     //todo --- facebeauty start2 ---
+    // 在线鉴权是异步的，鉴权未成功前直接返回原始帧，避免 SDK 未初始化时崩溃
+    if (!self.isAuthorized) {
+        return frame;
+    }
     CVPixelBufferLockBaseAddress(frame, 0);
     FBFormatEnum format;
     switch (CVPixelBufferGetPixelFormatType(frame)) {
@@ -171,8 +194,6 @@ static FBEffectManager *shareManager = NULL;
     }
     unsigned char *baseAddress = (unsigned char *)CVPixelBufferGetBaseAddressOfPlane(frame, 0);
     
-    CVPixelBufferUnlockBaseAddress(frame, 0);
-    
     if (!_isRenderInit) {
         [[FaceBeauty shareInstance] loadAIProcessor:AINeonFace];
         [[FaceBeauty shareInstance] loadAIProcessor:AINeonHair];
@@ -182,8 +203,11 @@ static FBEffectManager *shareManager = NULL;
         [[FaceBeauty shareInstance] releaseBufferRenderer];
         _isRenderInit = [[FaceBeauty shareInstance] initBufferRenderer:format width:imageWidth height:imageHeight rotation:FBRotationClockwise0 isMirror:YES maxFaces:5];
     }
-    NSLog(@"人脸：%d",[[FaceBeauty shareInstance] isTracking]);
-    [[FaceBeauty shareInstance] processBuffer:baseAddress];
+    // initBufferRenderer 失败时不能调用 processBuffer，否则 SDK 内部状态异常会崩溃
+    if (_isRenderInit) {
+        [[FaceBeauty shareInstance] processBuffer:baseAddress];
+    }
+    CVPixelBufferUnlockBaseAddress(frame, 0);
     
     //todo --- facebeauty end ---
 #endif

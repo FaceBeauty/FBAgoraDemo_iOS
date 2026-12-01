@@ -29,6 +29,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// 资源销毁
 - (void)setRelease;
 
+/// FaceBeauty 是否已鉴权成功（未成功时不调用任何渲染接口）
+- (BOOL)isFaceBeautyReady;
+
+/// 清除贴纸与轻彩妆效果（仅在鉴权成功后执行）
+- (void)clearStickerAndLightMakeup;
+
 @end
 
 NS_ASSUME_NONNULL_END

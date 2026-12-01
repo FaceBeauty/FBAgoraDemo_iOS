@@ -23,6 +23,7 @@
 
 @property (nonatomic, strong) FBEffectManager *videoFilter;
 @property (nonatomic, strong) AgoraRtcEngineKit *rtcEngineKit;
+@property (nonatomic, strong) UISegmentedControl *effectSwitch;
 
 @end
 
@@ -80,19 +81,50 @@
     
     //UI 选用
     [[FBUIManager shareManager] loadToWindowDelegate:nil];
-    [[FBUIManager shareManager] showBeautyView];//美颜，美型，滤镜
-//    [[FBUIManager shareManager] showLightMakeupView];//轻彩妆
+    [self setupEffectSwitch];
+    [[FBUIManager shareManager] showBeautyView];//美颜，美型，滤镜（默认）
+}
+
+- (void)setupEffectSwitch {
+    BOOL isChinese = [[[NSLocale preferredLanguages] firstObject] hasPrefix:@"zh"];
+    NSArray *items = isChinese ? @[@"美颜", @"轻彩妆", @"贴纸"] : @[@"Beauty", @"Light Makeup", @"Sticker"];
+    UISegmentedControl *control = [[UISegmentedControl alloc] initWithItems:items];
+    control.selectedSegmentIndex = 0;
+    control.frame = CGRectMake(16, 80, 240, 32);
+    control.autoresizingMask = UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleBottomMargin;
+    [control addTarget:self action:@selector(onEffectSwitchChanged:) forControlEvents:UIControlEventValueChanged];
+    [self.view addSubview:control];
+    self.effectSwitch = control;
+}
+
+- (void)onEffectSwitchChanged:(UISegmentedControl *)sender {
+    switch (sender.selectedSegmentIndex) {
+        case 0:
+            [[FBEffectManager shareManager] clearStickerAndLightMakeup];
+            [[FBUIManager shareManager] showBeautyView];
+            break;
+        case 1:
+            [[FBUIManager shareManager] showLightMakeupView];
+            break;
+        case 2:
+            [[FBUIManager shareManager] showARItemView:FBItemSticker];
+            break;
+        default:
+            break;
+    }
 }
 
 - (void)viewDidDisappear:(BOOL)animated {
     [super viewDidDisappear:animated];
     
+    // 鉴权未完成时不能调用任何 SDK 渲染接口
+    if (![[FBEffectManager shareManager] isFaceBeautyReady]) return;
     [[FaceBeauty shareInstance] removeAIProcessor:AINeonFace];
     [[FaceBeauty shareInstance] removeAIProcessor:AINeonHair];
     [[FaceBeauty shareInstance] removeAIProcessor:AINeonHand];
     [[FaceBeauty shareInstance] removeAIProcessor:AINeonPose];
     [[FaceBeauty shareInstance] removeAIProcessor:AINeonMatting];
-    [[FaceBeauty shareInstance] releaseBufferRenderer];
+    [[FBEffectManager shareManager] setRelease];
 }
 #pragma mark - VideoFrameDelegate
 //- (BOOL)onCaptureVideoFrame:(AgoraOutputVideoFrame *)videoFrame {
